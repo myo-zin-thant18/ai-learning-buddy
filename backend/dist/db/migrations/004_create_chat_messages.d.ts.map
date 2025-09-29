@@ -1,0 +1,1 @@
+{"version":3,"file":"004_create_chat_messages.d.ts","sourceRoot":"","sources":["../../../src/db/migrations/004_create_chat_messages.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,gBAAgB,EAAE,MAAM,iBAAiB,CAAC;AAGnD,wBAAsB,EAAE,CAAC,GAAG,EAAE,gBAAgB,GAAG,OAAO,CAAC,IAAI,CAAC,CAuE7D;AAED,wBAAsB,IAAI,CAAC,GAAG,EAAE,gBAAgB,GAAG,OAAO,CAAC,IAAI,CAAC,CAM/D"}

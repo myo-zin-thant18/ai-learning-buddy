@@ -1,0 +1,1 @@
+{"version":3,"file":"002_create_learner_profiles.d.ts","sourceRoot":"","sources":["../../../src/db/migrations/002_create_learner_profiles.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,gBAAgB,EAAE,MAAM,iBAAiB,CAAC;AAGnD,wBAAsB,EAAE,CAAC,GAAG,EAAE,gBAAgB,GAAG,OAAO,CAAC,IAAI,CAAC,CAmF7D;AAED,wBAAsB,IAAI,CAAC,GAAG,EAAE,gBAAgB,GAAG,OAAO,CAAC,IAAI,CAAC,CAO/D"}

@@ -1,0 +1,196 @@
+openapi: 3.0.3
+info:
+  title: AI Language Learning Buddy API
+  version: 0.1.0
+  description: Core endpoints for auth, profile, chat, quizzes, subscription, and matching.
+servers:
+  - url: https://api.example.com
+paths:
+  /auth/register:
+    post:
+      summary: Register user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+      responses:
+        "201":
+          description: Created
+        "409":
+          description: Email exists
+  /auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200":
+          description: OK
+  /me/profile:
+    get:
+      summary: Get profile
+      responses:
+        "200": { description: OK }
+    put:
+      summary: Update profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LearnerProfileUpdate"
+      responses:
+        "200": { description: Updated }
+  /chat/sessions:
+    post:
+      summary: Create chat session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [language, topic]
+              properties:
+                language: { type: string }
+                topic: { type: string }
+      responses:
+        "201": { description: Created }
+    get:
+      summary: List my sessions
+      responses:
+        "200": { description: OK }
+  /chat/sessions/{sessionId}/messages:
+    post:
+      summary: Send a message and get AI reply
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string }
+      responses:
+        "200": { description: Reply }
+  /quizzes:
+    post:
+      summary: Generate quiz from recent mistakes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                language: { type: string }
+                n_items: { type: integer, minimum: 1, maximum: 20 }
+      responses:
+        "201": { description: Created }
+    get:
+      summary: List my quizzes
+      responses:
+        "200": { description: OK }
+  /quizzes/{quizId}/attempts:
+    post:
+      summary: Start attempt
+      parameters:
+        - in: path
+          name: quizId
+          required: true
+          schema: { type: string }
+      responses:
+        "201": { description: Created }
+  /quizzes/{quizId}/attempts/{attemptId}/answers:
+    post:
+      summary: Submit answers
+      parameters:
+        - in: path
+          name: quizId
+          required: true
+          schema: { type: string }
+        - in: path
+          name: attemptId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizAnswers"
+      responses:
+        "200": { description: Scored }
+  /subscription:
+    get:
+      summary: Get subscription status
+      responses:
+        "200": { description: OK }
+  /matching/preferences:
+    put:
+      summary: Update match preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchPreference"
+      responses:
+        "200": { description: OK }
+  /matching/request:
+    post:
+      summary: Request partner match
+      responses:
+        "202": { description: Accepted }
+components:
+  schemas:
+    LearnerProfileUpdate:
+      type: object
+      properties:
+        target_languages:
+          type: array
+          items: { type: string }
+        level: { type: string, enum: [A1, A2, B1, B2, C1, C2] }
+        goals: { type: string }
+        preferences: { type: object, additionalProperties: true }
+        availability: { type: object, additionalProperties: true }
+        timezone: { type: string }
+    QuizAnswers:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            type: object
+            required: [item_id, response]
+            properties:
+              item_id: { type: string }
+              response: { oneOf: [{ type: string }, { type: object }] }
+    MatchPreference:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        language: { type: string }
+        level_min: { type: string, enum: [A1, A2, B1, B2, C1, C2] }
+        level_max: { type: string, enum: [A1, A2, B1, B2, C1, C2] }
+        availability_windows: { type: object, additionalProperties: true }

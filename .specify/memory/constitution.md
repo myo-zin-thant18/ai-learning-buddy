@@ -1,50 +1,109 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: N/A → 1.0.0
+- Modified principles: N/A (initial adoption)
+- Added sections: Core Principles (4), Quality Gates & Metrics, Development Workflow & Reviews, Governance
+- Removed sections: Template placeholder "[PRINCIPLE_5]" (not needed)
+- Templates requiring updates:
+	✅ .specify/templates/plan-template.md
+	✅ .specify/templates/spec-template.md
+	✅ .specify/templates/tasks-template.md
+- Follow-up TODOs: None
+-->
+
+# AI Buddy Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Code Quality (Non‑Negotiable)
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- All code MUST pass linters and formatters configured for the project with zero errors and
+  zero new warnings. Auto-formatting is REQUIRED.
+- Types MUST be used where available (e.g., TypeScript, mypy/pyright for Python) and type
+  checks MUST pass in CI.
+- Functions/classes SHOULD be small and cohesive. Hard limits: function length ≤ 60 lines,
+  cyclomatic complexity ≤ 10 unless explicitly justified in the PR description.
+- Duplication MUST be minimized. Identical or near-identical logic in 3+ places requires a
+  refactor task before merge.
+- Public APIs MUST be documented inline and in user-facing docs when exposed to users.
+- Dependencies MUST be purpose-driven and minimal; new runtime dependencies require a brief
+  rationale and a security/maintenance check.
+  Rationale: High-quality code reduces defects, accelerates onboarding, and lowers long-term
+  costs.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Testing Standards (TDD by Default)
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+- Practice Red‑Green‑Refactor. New behavior MUST include tests that fail before
+  implementation.
+- Test pyramid: unit tests as base, integration tests for cross-module behavior, and
+  contract tests for external interfaces. Snapshot tests allowed only with clear value.
+- Coverage: ≥ 85% overall and ≥ 90% for core modules. Critical paths MUST be explicitly
+  covered.
+- Tests MUST be deterministic and isolated. No network, clock, or global state without
+  fakes/mocks. Flaky tests are treated as failures and MUST be fixed or quarantined within
+  24 hours.
+- CI MUST run the full suite on every PR and block on failures.
+  Rationale: Tests encode intent, prevent regressions, and enable fearless refactoring.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. User Experience Consistency
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- Terminology, commands, flags, API shapes, and error messages MUST be consistent across the
+  project. Breaking UX changes require a migration note.
+- Interfaces MUST provide clear, actionable feedback. Errors MUST include context and a
+  next step. For APIs, use structured error objects; for CLIs, concise human messages with
+  optional JSON output when applicable.
+- Documentation is part of the UX: new user-visible features MUST include quickstart
+  updates and examples.
+- Accessibility and reach: visual UI components (if any) SHOULD meet WCAG AA; CLI outputs
+  MUST be readable in standard terminals; APIs MUST be compatible with common HTTP clients.
+  Rationale: Consistency reduces cognitive load and improves user trust and efficiency.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Performance Requirements
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- Every feature/spec MUST declare performance budgets (defaults apply if omitted):
+  - Default p95 latency ≤ 200ms for core operations; ≤ 100ms for CLI single-command flows.
+  - Memory footprint ≤ 200MB steady-state for services; ≤ 150MB peak for CLI tools.
+  - Throughput goals MUST be stated where relevant (e.g., req/s, items/s).
+- Performance MUST be measured: include micro-benchmarks or integration perf tests for
+  critical paths. Perf regressions > 5% against baseline MUST be investigated before merge.
+- Observability for performance (timers/metrics) SHOULD be added alongside new critical
+  paths to enable measurement.
+  Rationale: Defined budgets keep the product fast and predictable as scope grows.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Quality Gates & Metrics
+
+The following gates MUST pass before merge:
+
+- Lint/format/typecheck: PASS with zero errors; no new warnings.
+- Tests: All pass; coverage thresholds met (≥85% global, ≥90% core modules).
+- UX: User-facing changes include docs and consistent naming; errors are actionable; UX
+  checklist completed in the PR template.
+- Performance: Budgets specified in spec/plan; perf tests or benchmarks provided for
+  critical paths; no >5% regression vs. baseline; budgets respected (defaults apply absent
+  feature-specific budgets).
+
+## Development Workflow & Reviews
+
+- Work from a written spec → plan → tests → implementation → docs.
+- Require at least one reviewer approved; high-risk changes (public API/UX/perf-sensitive)
+  require two approvals or an explicit sign-off.
+- Conventional Commits for history; semantic versioning for releases.
+- Any behavior change that affects users MUST include a changelog entry and migration
+  notes when applicable.
+- CI is source of truth: green builds are required; PRs must remain up to date with main
+  when merging.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Authority: This constitution supersedes prior informal practices. Violations MUST be
+  justified in the "Complexity Tracking" section of plans/specs and approved in review.
+- Amendments: Propose a PR editing this file with a Sync Impact Report. Assess impacts on
+  templates and tooling. Include migration strategy when principles materially change.
+- Versioning: Semantic versioning for this document.
+  - MAJOR: breaking removal/redefinition of principles or governance process
+  - MINOR: add/expand principles with material new guidance
+  - PATCH: non-semantic clarifications or copy
+- Compliance Reviews: At quarterly intervals, sample 3–5 recent changes for adherence and
+  publish a short compliance note with remediation actions if needed.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2025-09-29 | **Last Amended**: 2025-09-29

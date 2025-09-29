@@ -1,0 +1,1 @@
+{"version":3,"file":"005_create_quizzes.d.ts","sourceRoot":"","sources":["../../../src/db/migrations/005_create_quizzes.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,gBAAgB,EAAE,MAAM,iBAAiB,CAAC;AAEnD,eAAO,MAAM,EAAE,GAAI,KAAK,gBAAgB,KAAG,IAmF1C,CAAC;AAEF,eAAO,MAAM,IAAI,GAAI,KAAK,gBAAgB,KAAG,IAE5C,CAAC"}
